@@ -1,0 +1,37 @@
+
+.velora-icon {
+  display: inline-block;
+  flex-shrink: 0;
+
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  transition:
+    color 0.2s ease,
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+/* Hover effect */
+.velora-icon:hover {
+  opacity: 0.8;
+}
+
+/* Optional size variants */
+.velora-icon.small {
+  width: 16px;
+  height: 16px;
+}
+
+.velora-icon.medium {
+  width: 20px;
+  height: 20px;
+}
+
+.velora-icon.large {
+  width: 24px;
+  height: 24px;
+}
