@@ -1,87 +1,206 @@
-import CashFlowChart from '../components/CashFlowChart'
-import Icon from '../components/Icon'
-import Orbital from '../components/Orbital'
-import { panel, title } from '../components/styles'
-import { expenses, holdings, money, profile } from '../data'
+import { money, monthLabel, type Page, type Profile } from '../data'
+import {
+  Icon,
+  Orbital,
+  Tile,
+  Progress,
+  panel,
+  title,
+  solid,
+  ghost,
+} from '../components/ui'
+import {
+  PageIntro,
+  Metrics,
+  ProgressGoal,
+  Insight,
+  ChartCard,
+} from '../components/shared'
 
 type Props = {
-  onBudget: () => void
-  onInvest: () => void
-  onSoon: () => void // 還沒做的功能
+  profile: Profile
+  savingsGoal: number
+  dining: number
+  savingIdea: number
+  openCoach: () => void
+  period: string
+  setPeriod: (value: string) => void
+  first: string
+  total: number
+  saved: number
+  value: number
+  rate: number
+  go: (page: Page) => void
+  open: (modal: string, tab?: string) => void
+  setLesson: (index: number) => void
 }
 
-export default function Home({ onBudget, onInvest, onSoon }: Props) {
-  const spent = expenses.reduce((sum, e) => sum + e.amount, 0)
-  const saved = profile.income - spent
-  const value = holdings.reduce((sum, h) => sum + h.qty * h.price, 0)
-  const cost = holdings.reduce((sum, h) => sum + h.qty * h.cost, 0)
-  const rate = ((value - cost) / cost) * 100
-  const goalPercent = Math.min(100, Math.round((profile.savings / profile.savingsGoal) * 100))
-  const month = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
-
-  const cards = [
-    { label: 'Monthly income', amount: profile.income, note: 'After tax', icon: 'up', color: 'bg-[#eaf3ff] text-[#245c9d]', onClick: onSoon },
-    { label: 'Monthly expenses', amount: spent, note: `${Math.round((spent / profile.income) * 100)}% of income`, icon: 'wallet', color: 'bg-[#fff2e8] text-[#a14c20]', onClick: onBudget },
-    { label: 'Investment value', amount: value, note: `${rate >= 0 ? '+' : ''}${rate.toFixed(1)}% all time`, icon: 'chart', color: 'bg-[#eef0ff] text-brand', onClick: onInvest },
-  ]
-
+export default function HomePage({
+  profile,
+  savingsGoal,
+  dining,
+  savingIdea,
+  openCoach,
+  period,
+  setPeriod,
+  first,
+  total,
+  saved,
+  value,
+  rate,
+  go,
+  open,
+  setLesson,
+}: Props) {
   return (
-    <div className="grid gap-4 pb-4">
-      <div>
-        <p className="mb-1.5 text-xs font-extrabold tracking-[.13em] uppercase text-brand">{month}</p>
-        <h1 className="font-display text-[32px] font-extrabold leading-tight tracking-[-.055em] text-navy">Welcome back, {profile.name.split(' ')[0]}</h1>
-        <p className="mt-1.5 text-sm text-muted">Here’s how your money is doing.</p>
-      </div>
-
-      <section className="relative isolate overflow-hidden rounded-[22px] p-5 text-white" style={{ backgroundImage: 'radial-gradient(ellipse at 95% 110%, #283da5 0%, #141f60 48%, #0b163e 88%)' }}>
-        <div className="absolute inset-0 opacity-70"><Orbital /></div>
+    <>
+      <PageIntro
+        eyebrow={monthLabel}
+        heading={`Welcome back, ${first}`}
+        desc={'Here’s how your money is doing.'}
+      />
+      <section
+        className="relative isolate overflow-hidden rounded-[22px] bg-[#101d56] p-5 text-white"
+        style={{
+          backgroundImage:
+            'radial-gradient(ellipse at 95% 110%, #283da5 0%, #141f60 48%, #0b163e 88%)',
+        }}
+      >
+        <div className="absolute inset-0 opacity-70">
+          <Orbital />
+        </div>
         <div className="relative">
-          <div className="flex items-center gap-2 text-sm font-semibold text-[#e1e7ff]"><Icon name="bank" size={17} /> Total savings</div>
-          <h2 className="mt-1 font-display text-[38px] font-extrabold leading-tight tracking-[-.06em]">{money(profile.savings)}</h2>
-          <button onClick={onBudget} className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#8091db] bg-[#202e6c] px-3 text-sm font-bold hover:bg-[#313f80]">
+          <div className="flex items-center gap-2 text-sm font-semibold text-[#e1e7ff]">
+            <Icon name="bank" size={17} /> Total savings
+          </div>
+          <h2 className="mt-1 break-words font-display text-[38px] font-extrabold leading-tight tracking-[-.06em]">
+            {money(profile.savings)}
+          </h2>
+          <button
+            className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#8091db] bg-[#202e6c] px-3 text-sm font-bold text-white hover:bg-[#313f80]"
+            onClick={() => go('Budget')}
+          >
             View savings goals <Icon name="arrow" size={16} />
           </button>
         </div>
       </section>
-
-      <div className="grid grid-cols-2 gap-2.5">
-        <button onClick={onSoon} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand text-sm font-bold text-white"><Icon name="plus" size={18} /> Add transaction</button>
-        <button onClick={onSoon} className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-line bg-white text-sm font-bold text-brand"><Icon name="spark" size={18} /> Ask your coach</button>
+      <div className="mt-3 grid grid-cols-2 gap-2.5">
+        <button
+          className={`${solid} min-h-12 px-2.5`}
+          onClick={() => open('expense', 'Quick entry')}
+        >
+          <Icon name="plus" size={18} /> Add transaction
+        </button>
+        <button
+          className={`${ghost} min-h-12 px-2.5 text-brand`}
+          onClick={() => open('coach')}
+        >
+          <Icon name="spark" size={18} /> Ask your coach
+        </button>
       </div>
-
-      <section>
-        <div className="mb-2.5 flex items-center justify-between">
+      <section className="mt-5">
+        <div className="mb-2.5 flex items-center justify-between gap-2">
           <h2 className={title}>Money at a glance</h2>
-          <span className="text-sm text-muted">This month</span>
+          <span className="text-sm font-medium text-muted">This month</span>
         </div>
-        <div className="grid grid-cols-2 gap-2.5">
-          {cards.map((card) => (
-            <button key={card.label} onClick={card.onClick} className={`${panel} p-3.5 text-left last:col-span-2`}>
-              <span className="flex items-center justify-between">
-                <span className={`grid size-10 place-items-center rounded-xl ${card.color}`}><Icon name={card.icon} size={19} /></span>
-                <span className="text-muted"><Icon name="up" size={15} /></span>
-              </span>
-              <span className="mt-2.5 block text-sm font-semibold text-muted">{card.label}</span>
-              <strong className="block font-display text-[23px] font-extrabold tracking-[-.055em] text-navy">{money(card.amount)}</strong>
-              <span className="block text-sm text-muted">{card.note}</span>
-            </button>
-          ))}
-        </div>
+        <Metrics
+          items={[
+            {
+              label: 'Monthly income',
+              val: profile.income,
+              icon: 'up',
+              tone: 'blue',
+              caption: 'After tax',
+              action: () => open('onboard'),
+            },
+            {
+              label: 'Monthly expenses',
+              val: total,
+              icon: 'wallet',
+              tone: 'orange',
+              caption: `${profile.income ? Math.round((total / profile.income) * 100) : 0}% of income`,
+              action: () => go('Budget'),
+            },
+            {
+              label: 'Investment value',
+              val: value,
+              icon: 'chart',
+              caption: `${rate >= 0 ? '+' : ''}${rate.toFixed(1)}% all time`,
+              positive: rate >= 0,
+              action: () => go('Invest'),
+            },
+          ]}
+        />
       </section>
-
-      <CashFlowChart income={profile.income} spend={spent} />
-
-      <section className={`${panel} p-5`}>
-        <h2 className={title}>Financial goals</h2>
-        <p className="my-3 flex justify-between text-sm">
-          <span><strong>{profile.goal}</strong> · {money(profile.savings)} of {money(profile.savingsGoal)}</span>
-          <strong className="text-brand">{goalPercent}%</strong>
-        </p>
-        <div className="h-2 overflow-hidden rounded-full bg-[#edf0fa]">
-          <div className="h-full rounded-full bg-brand" style={{ width: `${goalPercent}%` }} />
+      <div className="mt-4 grid gap-4">
+        <Insight dining={dining} savingIdea={savingIdea} onCoach={openCoach} />
+        <ChartCard
+          income={profile.income}
+          spend={total}
+          period={period}
+          setPeriod={setPeriod}
+        />
+      </div>
+      <div className="mt-4 mb-4 grid gap-4">
+        <div className="grid gap-4">
+          <ProgressGoal
+            profile={profile}
+            savingsGoal={savingsGoal}
+            onEdit={() => open('onboard')}
+          />
+          <section className={`${panel} p-5 sm:p-6`}>
+            <h2 className={title}>Monthly savings progress</h2>
+            <p className="my-3 text-sm text-muted">
+              <strong className="text-navy">{money(saved)}</strong> left after expenses ·{' '}
+              {profile.income ? Math.round((saved / profile.income) * 100) : 0}% of income
+            </p>
+            <Progress value={profile.income ? (saved / profile.income) * 100 : 0} />
+          </section>
         </div>
-        <p className="mt-3 text-sm text-muted">{money(saved)} left after expenses this month.</p>
-      </section>
-    </div>
+        <section className={`${panel} p-5 sm:p-6`}>
+          <h2 className={title}>Your Next Steps</h2>
+          <div className="mt-2 grid divide-y divide-line">
+            {[
+              [
+                'upload',
+                'Import your transactions',
+                'Review spending automatically',
+                () => open('expense', 'CSV import'),
+              ],
+              [
+                'target',
+                'Personalize your savings goal',
+                'Set a milestone that matters',
+                () => open('onboard'),
+              ],
+              [
+                'book',
+                'Learn how ETFs work',
+                'Start with a quick lesson',
+                () => {
+                  setLesson(1)
+                  open('lesson')
+                },
+              ],
+            ].map(([icon, label, detail, action]) => (
+              <button
+                key={String(label)}
+                className="flex min-h-14 items-center gap-3 py-2 text-left hover:text-brand"
+                onClick={action as () => void}
+              >
+                <Tile icon={String(icon)} />
+                <span>
+                  <strong className="block text-sm">{String(label)}</strong>
+                  <span className="block text-sm text-muted">{String(detail)}</span>
+                </span>
+                <span className="ml-auto">
+                  <Icon name="chevron" size={16} />
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      </div>
+    </>
   )
 }
