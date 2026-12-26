@@ -19,6 +19,7 @@ import InvestPage from '../pages/Invest'
 import LearnPage from '../pages/Learn'
 import ProfilePage from '../pages/Profile'
 import ExpenseModal from '../components/ExpenseModal'
+import IncomeModal, {type Income,} from '../components/IncomeModal'
 
 export default function App() {
   const [page, setPage] = useState<Page>('Home')
@@ -32,7 +33,17 @@ export default function App() {
   const [expenses, setExpenses] = useState<Expense[]>(expensesDemo)
   const [budgetTab, setBudgetTab] = useState('Overview')
   const [expenseFilter, setExpenseFilter] = useState('All categories')
-  
+
+    /* Income*/
+  const [incomes, setIncomes] = useState<Income[]>(() => {
+    const saved = localStorage.getItem('velora-incomes')
+    return saved ? JSON.parse(saved) as Income[] : []
+  })
+
+  useEffect(() => {
+    localStorage.setItem('velora-incomes', JSON.stringify(incomes))
+  }, [incomes])
+
   // Categories
   const [categories, setCategories] = useState<string[]>(() => {
     const saved = localStorage.getItem('velora-categories')
@@ -61,8 +72,46 @@ export default function App() {
   const [period, setPeriod] = useState('6 months')
 
   // Monthly financial data
-  const expenseTotal = expenses.reduce((sum, item) => sum + item.amount, 0)
-  const saved = profile.income - expenseTotal
+  const now = new Date()
+
+  const currentMonth = now.getMonth()
+  const currentYear = now.getFullYear()
+
+  const monthlyIncomeFromRecords = incomes.reduce((sum, income) => {
+    const incomeDate = new Date(income.date)
+
+    // Fixed income: normalize payment frequency into monthly amount
+    if (income.type === 'Fixed') {
+      const monthlyAmount =
+        income.frequency === 'Weekly'
+          ? income.amount * 52 / 12
+          : income.frequency === 'Biweekly'
+            ? income.amount * 26 / 12
+            : income.amount
+
+      return sum + monthlyAmount
+    }
+
+    // Variable and Extra: count only payments received this month
+    const isCurrentMonth =
+      incomeDate.getMonth() === currentMonth &&
+      incomeDate.getFullYear() === currentYear
+
+    return isCurrentMonth ? sum + income.amount : sum
+  }, 0)
+
+  // Keep the onboarding estimate until the user adds actual income records
+  const monthlyIncome =
+    incomes.length > 0
+      ? monthlyIncomeFromRecords
+      : profile.income
+
+  const expenseTotal = expenses.reduce(
+    (sum, item) => sum + item.amount,
+    0,
+  )
+
+  const saved = monthlyIncome - expenseTotal
 
   // Pop up windows
   const [activeModal, setActiveModal] = useState<string | null>(null)
@@ -197,6 +246,26 @@ export default function App() {
     window.setTimeout(() => {
       setToast('')
     }, 3000)
+  }
+
+  const handleAddIncome = (newIncome: Income) => {
+    setIncomes((current) => {
+      const exists = current.some(
+        (income) => income.id === newIncome.id
+      )
+
+      if (exists) {
+        return current.map((income) =>
+          income.id === newIncome.id ? newIncome : income
+        )
+      }
+
+      return [...current, newIncome]
+    })
+
+    closeModal()
+    setToast('Income updated successfully!')
+    window.setTimeout(() => setToast(''), 3000)
   }
 
   const openCoach = () => open('coach')
@@ -348,6 +417,7 @@ export default function App() {
           {page === 'Home' && (
             <HomePage
               profile={profile}
+              monthlyIncome={monthlyIncome}
               savingsGoal={savingsGoal}
               dining={dining}
               savingIdea={savingIdea}
@@ -368,6 +438,7 @@ export default function App() {
           {page === 'Budget' && (
             <BudgetPage 
               profile={profile}
+              monthlyIncome={monthlyIncome}
               savingsGoal={savingsGoal}
               dining={dining}
               savingIdea={savingIdea}
@@ -438,6 +509,17 @@ export default function App() {
             onConfirm={handleAddExpenses}
             categories={categories}
             onAddCategory={addCategory}
+          />
+        ): activeModal === 'income' ? (
+          <IncomeModal
+            incomes={incomes}
+            onClose={closeModal}
+            onConfirm={handleAddIncome}
+            onDelete={(id) => {
+              setIncomes((current) =>
+                current.filter((income) => income.id !== id)
+              )
+            }}
           />
         ) : activeModal ? (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">

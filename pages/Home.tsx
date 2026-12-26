@@ -19,6 +19,7 @@ import {
 
 type Props = {
   profile: Profile
+  monthlyIncome: number
   savingsGoal: number
   dining: number
   savingIdea: number
@@ -38,6 +39,7 @@ type Props = {
 export default function HomePage({
   profile,
   savingsGoal,
+  monthlyIncome,
   dining,
   savingIdea,
   openCoach,
@@ -107,18 +109,18 @@ export default function HomePage({
           items={[
             {
               label: 'Monthly income',
-              val: profile.income,
+              val: monthlyIncome,
               icon: 'up',
               tone: 'blue',
               caption: 'After tax',
-              action: () => open('onboard'),
+              action: () => open('income'),
             },
             {
               label: 'Monthly expenses',
               val: total,
               icon: 'wallet',
               tone: 'orange',
-              caption: `${profile.income ? Math.round((total / profile.income) * 100) : 0}% of income`,
+              caption: `${monthlyIncome ? Math.round((total / monthlyIncome) * 100) : 0}% of income`,
               action: () => go('Budget'),
             },
             {
@@ -135,7 +137,7 @@ export default function HomePage({
       <div className="mt-4 grid gap-4">
         <Insight dining={dining} savingIdea={savingIdea} onCoach={openCoach} />
         <ChartCard
-          income={profile.income}
+          income={monthlyIncome}
           spend={total}
           period={period}
           setPeriod={setPeriod}
@@ -152,9 +154,9 @@ export default function HomePage({
             <h2 className={title}>Monthly savings progress</h2>
             <p className="my-3 text-sm text-muted">
               <strong className="text-navy">{money(saved)}</strong> left after expenses ·{' '}
-              {profile.income ? Math.round((saved / profile.income) * 100) : 0}% of income
+              {monthlyIncome ? Math.round((saved / monthlyIncome) * 100) : 0}% of income
             </p>
-            <Progress value={profile.income ? (saved / profile.income) * 100 : 0} />
+            <Progress value={monthlyIncome ? (saved / monthlyIncome) * 100 : 0} />
           </section>
         </div>
         <section className={`${panel} p-5 sm:p-6`}>

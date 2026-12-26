@@ -15,6 +15,7 @@ import { useState } from 'react'
 
 type Props = {
   profile: Profile
+  monthlyIncome: number
   savingsGoal: number
   dining: number
   savingIdea: number
@@ -35,6 +36,7 @@ type Props = {
 
 export default function BudgetPage({
   profile,
+  monthlyIncome,
   savingsGoal,
   dining,
   savingIdea,
@@ -97,11 +99,11 @@ export default function BudgetPage({
         items={[
           {
             label: 'Monthly income',
-            val: profile.income,
+            val: monthlyIncome,
             icon: 'up',
             tone: 'blue',
             caption: monthLabel,
-            action: () => open('onboard'),
+            action: () => open('income'),
           },
           {
             label: 'Monthly expenses',
@@ -139,9 +141,9 @@ export default function BudgetPage({
               <Donut items={categoryData} />
             </div>
             <p className="mt-5 mb-2 text-sm text-muted">
-              {money(total)} of {money(profile.income)} monthly income spent
+              {money(total)} of {money(monthlyIncome)} monthly income spent
             </p>
-            <Progress value={profile.income ? (total / profile.income) * 100 : 0} />
+            <Progress value={monthlyIncome ? (total / monthlyIncome) * 100 : 0} />
           </section>
           <Insight dining={dining} savingIdea={savingIdea} onCoach={openCoach} />
           <ProgressGoal
