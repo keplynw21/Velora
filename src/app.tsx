@@ -1,13 +1,14 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   defaultProfile,
   expensesDemo,
   holdingsDemo,
-  categories,
+  defaultCategories,
   knownPrices,
   market,
   type Page,
   type Profile,
+  type Expense,
 } from '../data'
 
 import Icon from '../components/Icon'
@@ -17,7 +18,7 @@ import BudgetPage from '../pages/Budget'
 import InvestPage from '../pages/Invest'
 import LearnPage from '../pages/Learn'
 import ProfilePage from '../pages/Profile'
-
+import ExpenseModal from '../components/ExpenseModal'
 
 export default function App() {
   const [page, setPage] = useState<Page>('Home')
@@ -25,11 +26,28 @@ export default function App() {
   // Profile
   const [profile, setProfile] = useState(defaultProfile)
   const [notifications, setNotifications] = useState(true)
+  const [notificationOpen, setNotificationOpen] = useState(false) // notification panel
 
   // Budget
-  const [expenses] = useState(expensesDemo)
+  const [expenses, setExpenses] = useState<Expense[]>(expensesDemo)
   const [budgetTab, setBudgetTab] = useState('Overview')
-  const [expenseFilter, setExpenseFilter] = useState('All')
+  const [expenseFilter, setExpenseFilter] = useState('All categories')
+  
+  // Categories
+  const [categories, setCategories] = useState<string[]>(() => {
+    const saved = localStorage.getItem('velora-categories')
+
+    return saved
+      ? JSON.parse(saved) as string[]
+      : [...defaultCategories]
+  })
+
+  useEffect(() => {
+    localStorage.setItem(
+      'velora-categories',
+      JSON.stringify(categories),
+    )
+  }, [categories])
 
   // Invest
   const [holdings] = useState(holdingsDemo)
@@ -45,6 +63,11 @@ export default function App() {
   // Monthly financial data
   const expenseTotal = expenses.reduce((sum, item) => sum + item.amount, 0)
   const saved = profile.income - expenseTotal
+
+  // Pop up windows
+  const [activeModal, setActiveModal] = useState<string | null>(null)
+  const [modalTab, setModalTab] = useState<string | undefined>()
+  const [toast, setToast] = useState('')
 
   const categoryData = categories
     .map((category) => ({
@@ -102,6 +125,43 @@ export default function App() {
     ? Math.round((techValue / value) * 100)
     : 0
 
+  // Customized Categories
+  const addCategory = (name: string) => {
+    const cleaned = name.trim()
+
+    if (!cleaned) return
+
+    const alreadyExists = categories.some(
+      (category) =>
+        category.toLowerCase() === cleaned.toLowerCase(),
+    )
+
+    if (alreadyExists) return
+
+    setCategories((current) => [...current, cleaned])
+  }
+
+  // Modify Expenses
+  const updateExpense = (
+    id: string,
+    updatedData: Partial<Expense>
+  ) => {
+    setExpenses((current) =>
+      current.map((expense) =>
+        expense.id === id
+          ? { ...expense, ...updatedData }
+          : expense
+      )
+    )
+  }
+
+  // Delete Expenses
+  const deleteExpense = (id: string) => {
+    setExpenses((current) =>
+      current.filter((expense) => expense.id !== id)
+    )
+  }
+
   const dining =
     expenses.find((item) => item.category === 'Dining')?.amount ?? 0
 
@@ -113,7 +173,30 @@ export default function App() {
   const go = (nextPage: Page) => setPage(nextPage)
 
   const open = (modal: string, tab?: string) => {
-    console.log('Open modal:', modal, tab)
+    setActiveModal(modal)
+    setModalTab(tab)
+  }
+
+  const closeModal = () => {
+    setActiveModal(null)
+    setModalTab(undefined)
+  }
+
+  const handleAddExpenses = (newExpenses: Expense[]) => {
+    setExpenses((current) => [...current, ...newExpenses])
+
+    closeModal()
+
+    const message =
+      newExpenses.length === 1
+        ? 'Transaction has been added!'
+        : `${newExpenses.length} transactions have been added!`
+
+    setToast(message)
+
+    window.setTimeout(() => {
+      setToast('')
+    }, 3000)
   }
 
   const openCoach = () => open('coach')
@@ -148,18 +231,117 @@ export default function App() {
 
   return (
     <div className="min-h-dvh bg-[#e9edf7] sm:py-4">
-      <div className="mx-auto flex h-dvh max-w-[460px] flex-col overflow-hidden bg-paper sm:h-[calc(100dvh-2rem)] sm:rounded-[32px] sm:shadow-[0_16px_70px_#152b5826]">
-
-        <header className="flex min-h-16 shrink-0 items-center justify-between border-b border-line bg-white px-5">
+      <div className="relative mx-auto flex h-dvh max-w-[460px] flex-col overflow-hidden bg-paper sm:h-[calc(100dvh-2rem)] sm:rounded-[32px] sm:shadow-[0_16px_70px_#152b5826]">
+        
+        <header className="relative flex min-h-16 shrink-0 items-center justify-between border-b border-line bg-white px-5">
           <Logo />
 
-          <button
-            aria-label="Open profile"
-            onClick={() => go('Profile')}
-            className="grid size-9 place-items-center rounded-full bg-[#e8edff] text-xs font-bold text-brand"
-          >
-            {profile.name.slice(0, 1)}
-          </button>
+          <div className="flex items-center gap-3">
+
+            {/* Notification Bell */}
+            <button
+              aria-label={notifications ? 'Open notifications' : 'Notifications are off'}
+              aria-expanded={notificationOpen}
+              onClick={() => setNotificationOpen(!notificationOpen)}
+              className="relative grid size-9 place-items-center rounded-full text-muted hover:bg-gray-100"
+            >
+              <Icon
+                name={notifications ? 'bell' : 'bellOff'}
+                size={21}
+              />
+
+              {/* Unread badge only when notifications are ON */}
+              {notifications && (
+                <span className="absolute right-1 top-1 size-2 rounded-full bg-red-500 ring-2 ring-white" />
+              )}
+            </button>
+
+            {/* Profile */}
+            <button
+              aria-label="Open profile"
+              onClick={() => {
+                setNotificationOpen(false)
+                go('Profile')
+              }}
+              className="grid size-9 place-items-center rounded-full bg-[#e8edff] text-xs font-bold text-brand"
+            >
+              {profile.name.slice(0, 1)}
+            </button>
+
+          </div>
+
+          {/* Notification Panel */}
+          {notificationOpen && (
+            <div className="absolute right-4 top-14 z-50 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-line bg-white p-4 shadow-xl">
+
+              <div className="mb-4 flex items-center justify-between">
+                <h3 className="font-bold text-ink">
+                  Notifications
+                </h3>
+
+                <button
+                  onClick={() => setNotificationOpen(false)}
+                  className="text-muted hover:text-ink"
+                >
+                  <Icon name="close" size={18} />
+                </button>
+              </div>
+
+              {!notifications && (
+                <div className="mb-3 rounded-xl bg-gray-100 p-3">
+                  <div className="flex items-center gap-2 text-sm font-semibold text-gray-600">
+                    <Icon name="bellOff" size={16} />
+                    Silent mode
+                  </div>
+                  <p className="mt-1 text-xs text-gray-500">
+                    Notifications are turned off. You can still view existing notifications.
+                  </p>
+                </div>
+              )}
+
+              <div className="space-y-3">
+
+                <div className="flex gap-3">
+                  <div className="grid size-9 shrink-0 place-items-center rounded-full bg-[#edf0ff] text-brand">
+                    <Icon name="wallet" size={17} />
+                  </div>
+
+                  <div>
+                    <p className="text-sm font-semibold text-ink">
+                      Budget reminder
+                    </p>
+                    <p className="text-xs text-muted">
+                      You've spent 80% of your monthly dining budget.
+                    </p>
+                    <p className="mt-1 text-[11px] text-muted">
+                      Today
+                    </p>
+                  </div>
+                </div>
+
+                <div className="border-t border-line" />
+
+                <div className="flex gap-3">
+                  <div className="grid size-9 shrink-0 place-items-center rounded-full bg-[#edf0ff] text-brand">
+                    <Icon name="target" size={17} />
+                  </div>
+
+                  <div>
+                    <p className="text-sm font-semibold text-ink">
+                      Savings progress
+                    </p>
+                    <p className="text-xs text-muted">
+                      You're getting closer to your savings goal!
+                    </p>
+                    <p className="mt-1 text-[11px] text-muted">
+                      Yesterday
+                    </p>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          )}
         </header>
 
         <main className="min-h-0 flex-1 overflow-y-auto px-5 pt-4 [scrollbar-width:none]">
@@ -199,6 +381,9 @@ export default function App() {
               expenseFilter={expenseFilter}
               setExpenseFilter={setExpenseFilter}
               open={open}
+              categories={categories}
+              updateExpense={updateExpense}
+              deleteExpense={deleteExpense}
             />
           )}
 
@@ -245,6 +430,41 @@ export default function App() {
         
         </main>
 
+        
+        {activeModal === 'expense' ? (
+          <ExpenseModal
+            initialTab={modalTab}
+            onClose={closeModal}
+            onConfirm={handleAddExpenses}
+            categories={categories}
+            onAddCategory={addCategory}
+          />
+        ) : activeModal ? (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+            <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
+              <div className="mb-4 flex items-center justify-between">
+                <h2 className="text-xl font-semibold">
+                  {activeModal === 'symbol' && 'Stock Details'}
+                  {activeModal === 'coach' && 'AI Financial Coach'}
+                  {!['symbol', 'coach'].includes(activeModal) && 'Velora'}
+                </h2>
+
+                <button
+                  onClick={closeModal}
+                  className="text-2xl text-gray-400 hover:text-gray-700"
+                >
+                  ×
+                </button>
+              </div>
+
+              <p className="text-sm text-gray-500">
+                {modalTab || 'Welcome to Velora'}
+              </p>
+            </div>
+          </div>
+        ) : null}
+
+
         <nav
           aria-label="Bottom navigation"
           className="grid shrink-0 grid-cols-5 border-t border-line bg-white px-1.5 py-1.5"
@@ -268,6 +488,13 @@ export default function App() {
             </button>
           ))}
         </nav>
+
+        {toast && (
+          <div className="absolute bottom-20 right-4 z-[60] flex max-w-[calc(100%-2rem)] items-center gap-2 rounded-xl bg-[#17233f] px-4 py-3 text-sm font-medium text-white shadow-xl">
+            <Icon name="check" size={19} />
+            <span>{toast}</span>
+          </div>
+        )}
 
       </div>
     </div>

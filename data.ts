@@ -36,9 +36,11 @@ export const nav = [
 ] as const
 export type Page = (typeof nav)[number][0]
 export type Expense = {
+  id:string
   name: string
   amount: number
   category: string
+  date: string
   recurring?: boolean
 }
 export type Holding = { ticker: string; qty: number; cost: number }
@@ -65,12 +67,12 @@ export const defaultProfile: Profile = {
   horizon: '3–5 years',
 }
 export const expensesDemo: Expense[] = [
-  { name: 'Apartment rent', amount: 1250, category: 'Housing', recurring: true },
-  { name: 'Whole Foods', amount: 350, category: 'Groceries' },
-  { name: 'Cafés & takeout', amount: 230, category: 'Dining' },
-  { name: 'Train pass', amount: 145, category: 'Transport', recurring: true },
-  { name: 'Streaming & phone', amount: 105, category: 'Subscriptions', recurring: true },
-  { name: 'Weekend plans', amount: 100, category: 'Other' },
+  { id: '1', name: 'Apartment rent', amount: 1250, category: 'Housing', date: '2026-12-05T09:30:00', recurring: true },
+  { id: '2', name: 'Whole Foods', amount: 350, category: 'Groceries', date: '2026-12-10T09:30:00' },
+  { id: '3', name: 'Cafés', amount: 230, category: 'Dining', date: '2026-12-25T09:30:00'},
+  { id: '4', name: 'Train pass', amount: 145, category: 'Transport', date: '2026-12-16T09:30:00', recurring: true },
+  { id: '5', name: 'Netflix', amount: 20, category: 'Subscriptions', date: '2026-12-08T09:30:00', recurring: true },
+  { id: '6', name: 'Weekend plans', amount: 100, category: 'Other', date: '2026-12-26T09:30:00' },
 ]
 export const holdingsDemo: Holding[] = [
   { ticker: 'VOO', qty: 5, cost: 470 },
@@ -91,14 +93,20 @@ export const goals = [
   'Financial independence',
   'Retirement planning',
 ]
-export const categories = [
+
+export const defaultCategories = [
   'Housing',
   'Groceries',
   'Dining',
   'Transport',
   'Subscriptions',
+  'Entertainment',
+  'Healthcare',
+  'Education',
+  'Shopping',
   'Other',
-]
+] as const
+
 export const chartColors = [
   '#3548d4',
   '#7d93ff',
@@ -192,7 +200,7 @@ export function categorize(text: string) {
     /subscription|netflix|spotify|phone|insurance/i,
   ]
   const i = words.findIndex((r) => r.test(text))
-  return categories[i < 0 ? 5 : i]
+  return defaultCategories[i < 0 ? 5 : i]
 }
 export const positive = (str: string) => {
   const number = Number(str.replace(/[$,\s]/g, ''))

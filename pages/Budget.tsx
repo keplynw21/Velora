@@ -1,4 +1,4 @@
-import { money, categories, monthLabel, type Expense, type Profile } from '../data'
+import { money, monthLabel, type Expense, type Profile } from '../data'
 import {
   Icon,
   Tile,
@@ -11,6 +11,7 @@ import {
   ghost,
 } from '../components/ui'
 import { PageIntro, Tabs, Metrics, ProgressGoal, Insight } from '../components/shared'
+import { useState } from 'react'
 
 type Props = {
   profile: Profile
@@ -27,6 +28,9 @@ type Props = {
   expenseFilter: string
   setExpenseFilter: (value: string) => void
   open: (modal: string, tab?: string) => void
+  categories: string[]
+  updateExpense: (id: string, updatedData: Partial<Expense>) => void
+  deleteExpense: (id: string) => void 
 }
 
 export default function BudgetPage({
@@ -44,7 +48,39 @@ export default function BudgetPage({
   expenseFilter,
   setExpenseFilter,
   open,
+  categories,
+  updateExpense,
+  deleteExpense,
 }: Props) {
+  const [editingExpense, setEditingExpense] = useState<Expense | null>(null)
+  const [editName, setEditName] = useState('')
+  const [editAmount, setEditAmount] = useState('')
+  const [editCategory, setEditCategory] = useState('')
+
+  const startEditing = (expense: Expense) => {
+    setEditingExpense(expense)
+    setEditName(expense.name)
+    setEditAmount(String(expense.amount))
+    setEditCategory(expense.category)
+  }
+
+  const saveEdit = () => {
+    if (!editingExpense) return
+
+    const parsedAmount = Number(editAmount)
+
+    if (!editName.trim() || !Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+      return
+    }
+
+    updateExpense(editingExpense.id, {
+      name: editName.trim(),
+      amount: parsedAmount,
+      category: editCategory,
+    })
+
+    setEditingExpense(null)
+  }
   return (
     <>
       <PageIntro
@@ -144,14 +180,46 @@ export default function BudgetPage({
                   ? e.recurring
                   : expenseFilter === 'All categories' || e.category === expenseFilter,
               )
-              .map((e, i) => (
-                <div key={`${e.name}-${i}`} className="flex items-center gap-3 py-3">
+              .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+              .map((e) => (
+                <div
+                  key={e.id}
+                  className="flex items-center gap-3 py-3"
+                >
                   <Tile icon={e.category === 'Dining' ? 'cup' : 'card'} />
+
                   <div className="min-w-0 flex-1">
                     <strong className="block break-words text-sm">{e.name}</strong>
                     <span className="text-sm text-muted">{e.category}</span>
                   </div>
-                  <strong className="text-sm">{money(e.amount, 2)}</strong>
+
+                  <div className="flex shrink-0 flex-col items-end gap-2">
+                    <strong className="text-sm">{money(e.amount, 2)}</strong>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => startEditing(e)}
+                        className="text-xs font-semibold text-brand hover:underline"
+                      >
+                        Edit
+                      </button>
+
+                      <button
+                        onClick={() => {
+                          const confirmed = window.confirm(
+                            `Delete "${e.name}"? This action cannot be undone.`
+                          )
+
+                          if (confirmed) {
+                            deleteExpense(e.id)
+                          }
+                        }}
+                        className="text-xs font-semibold text-red-500 hover:underline"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </div>
                 </div>
               ))}
             {!expenses.some((e) =>
@@ -161,6 +229,93 @@ export default function BudgetPage({
             ) && <p className="py-4 text-sm text-muted">No expenses in this view yet.</p>}
           </div>
         </section>
+      )}
+
+      {editingExpense && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl">
+
+            <div className="mb-5 flex items-center justify-between">
+              <h2 className="text-lg font-bold text-ink">
+                Edit expense
+              </h2>
+
+              <button
+                onClick={() => setEditingExpense(null)}
+                className="text-muted"
+                aria-label="Close"
+              >
+                <Icon name="close" size={20} />
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <label className="mb-1.5 block text-sm font-semibold text-ink">
+                  Expense name
+                </label>
+                <input
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  className="w-full rounded-xl border border-line px-3 py-3 text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-sm font-semibold text-ink">
+                  Amount
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={editAmount}
+                  onChange={(e) => setEditAmount(e.target.value)}
+                  className="w-full rounded-xl border border-line px-3 py-3 text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-sm font-semibold text-ink">
+                  Category
+                </label>
+                <select
+                  value={editCategory}
+                  onChange={(e) => setEditCategory(e.target.value)}
+                  className="w-full rounded-xl border border-line bg-white px-3 py-3 text-sm"
+                >
+                  {categories.map((item) => (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="mt-6 flex gap-2">
+              <button
+                onClick={() => setEditingExpense(null)}
+                className="flex-1 rounded-xl border border-line px-4 py-3 text-sm font-semibold text-ink"
+              >
+                Cancel
+              </button>
+
+              <button
+                onClick={saveEdit}
+                disabled={
+                  !editName.trim() ||
+                  !Number.isFinite(Number(editAmount)) ||
+                  Number(editAmount) <= 0
+                }
+                className="flex-1 rounded-xl bg-brand px-4 py-3 text-sm font-semibold text-white disabled:opacity-50"
+              >
+                Save changes
+              </button>
+            </div>
+
+          </div>
+        </div>
       )}
     </>
   )

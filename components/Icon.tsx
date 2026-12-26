@@ -13,7 +13,7 @@ const paths: Record<string, string> = {
   down: 'm6 9 6 6 6-6',
   calendar: 'M4 6h16v15H4zM4 10h16M8 3v5m8-5v5',
   bell: 'M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8m-11 11a2 2 0 0 0 4 0',
-  plus: 'M12 5v14M5 12h14',
+  bellOff: 'M18 8a6 6 0 0 0-10.8-3.6M6 8c0 7-3 8-3 8h14m1-8a6 6 0 0 0-1-3.3M10 21a2 2 0 0 0 4 0M3 3l18 18',  plus: 'M12 5v14M5 12h14',
   bank: 'M3 9h18L12 3 3 9Zm2 12h14M6 12v6m6-6v6m6-6v6',
   up: 'M7 17 17 7M8 7h9v9',
   out: 'M7 7l10 10M8 17h9V8',
