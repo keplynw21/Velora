@@ -116,15 +116,58 @@ export function Metrics({ items }: { items: Metric[] }) {
   )
 }
 
+function getDaysRemaining(targetDate: string) {
+  if (!targetDate) return null
+
+  const [year, month, day] = targetDate.split('-').map(Number)
+
+  const target = Date.UTC(year, month - 1, day)
+
+  const today = new Date()
+  const todayUTC = Date.UTC(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate(),
+  )
+
+  return Math.round(
+    (target - todayUTC) / (1000 * 60 * 60 * 24),
+  )
+}
+
 export function ProgressGoal({
   profile,
   savingsGoal,
+  targetDate,
   onEdit,
 }: {
   profile: Profile
   savingsGoal: number
+  targetDate: string
   onEdit: () => void
 }) {
+  const daysRemaining = getDaysRemaining(targetDate)
+
+  const formattedDate = targetDate
+    ? new Date(
+        Number(targetDate.split('-')[0]),
+        Number(targetDate.split('-')[1]) - 1,
+        Number(targetDate.split('-')[2]),
+      ).toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      })
+    : 'Not set'
+
+  const percentage =
+    savingsGoal > 0
+      ? Math.min(
+          100,
+          Math.round((profile.savings / savingsGoal) * 100),
+        )
+      : 0
+
   return (
     <div className={`${panel} p-5 sm:p-6`}>
       <div className="flex items-center justify-between gap-3">
@@ -133,19 +176,47 @@ export function ProgressGoal({
           Edit goal <Icon name="chevron" size={15} />
         </button>
       </div>
-      <div className="my-3 flex items-center gap-3">
+
+      <div className="my-3 flex items-start gap-3">
         <Tile icon="target" tone="blue" />
-        <div>
+
+        <div className="min-w-0 flex-1">
           <div className="font-bold">{profile.goal}</div>
-          <div className="text-sm text-muted">
-            {money(profile.savings)} of {money(savingsGoal)} target
+          <div className="mt-1 text-xs text-muted">
+            Target date: {formattedDate}
           </div>
         </div>
-        <strong className="ml-auto text-sm text-brand">
-          {Math.min(100, Math.round((profile.savings / savingsGoal) * 100))}%
-        </strong>
+
+        <div className="ml-auto flex shrink-0 flex-col items-end">
+          <strong className="font-display text-2xl font-extrabold leading-tight tracking-tight text-brand">
+            {daysRemaining === null
+              ? '—'
+              : Math.abs(daysRemaining)}
+          </strong>
+
+          <span className="text-xs font-medium text-muted">
+            {daysRemaining === null
+              ? 'days remaining'
+              : daysRemaining < 0
+                ? 'days overdue'
+                : daysRemaining === 0
+                  ? 'goal day!'
+                  : 'days remaining'}
+          </span>
+
+          <strong className="mt-2 text-sm text-brand">
+            {percentage}%
+          </strong>
+        </div>
       </div>
-      <Progress value={(profile.savings / savingsGoal) * 100} />
+
+      <div className="mb-2 flex items-center">
+        <span className="text-sm text-muted">
+          {money(profile.savings)} of {money(savingsGoal)} target
+        </span>
+      </div>
+
+      <Progress value={percentage} />
     </div>
   )
 }

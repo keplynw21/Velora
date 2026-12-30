@@ -13,9 +13,8 @@ import {
   PageIntro,
   Metrics,
   ProgressGoal,
-  Insight,
-  ChartCard,
 } from '../components/shared'
+import type { RecurringContribution } from '../components/GoalModal'
 
 type Props = {
   profile: Profile
@@ -34,6 +33,13 @@ type Props = {
   go: (page: Page) => void
   open: (modal: string, tab?: string) => void
   setLesson: (index: number) => void
+  goalTargetDate: string
+  savingsPlan: {
+    goal: string
+    target: number
+    targetDate: string
+    recurring: RecurringContribution
+  }
 }
 
 export default function HomePage({
@@ -53,6 +59,8 @@ export default function HomePage({
   go,
   open,
   setLesson,
+  goalTargetDate,
+  savingsPlan,
 }: Props) {
   return (
     <>
@@ -134,31 +142,73 @@ export default function HomePage({
           ]}
         />
       </section>
-      <div className="mt-4 grid gap-4">
-        <Insight dining={dining} savingIdea={savingIdea} onCoach={openCoach} />
-        <ChartCard
-          income={monthlyIncome}
-          spend={total}
-          period={period}
-          setPeriod={setPeriod}
-        />
-      </div>
       <div className="mt-4 mb-4 grid gap-4">
-        <div className="grid gap-4">
+        <div className="grid gap-3">
           <ProgressGoal
             profile={profile}
             savingsGoal={savingsGoal}
-            onEdit={() => open('onboard')}
+            targetDate={goalTargetDate}
+            onEdit={() => open('goal')}
           />
-          <section className={`${panel} p-5 sm:p-6`}>
-            <h2 className={title}>Monthly savings progress</h2>
-            <p className="my-3 text-sm text-muted">
-              <strong className="text-navy">{money(saved)}</strong> left after expenses ·{' '}
-              {monthlyIncome ? Math.round((saved / monthlyIncome) * 100) : 0}% of income
-            </p>
-            <Progress value={monthlyIncome ? (saved / monthlyIncome) * 100 : 0} />
-          </section>
+
+          {savingsPlan.recurring.enabled && (
+            <section className={`${panel} p-4`}>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Icon name="repeat" size={18} />
+                  <h3 className="text-sm font-bold text-ink">
+                    Recurring savings
+                  </h3>
+                </div>
+
+                <span className="rounded-full bg-[#edf0ff] px-2.5 py-1 text-xs font-semibold text-brand">
+                  Active plan
+                </span>
+              </div>
+
+              <div className="mt-3 flex items-end justify-between gap-3">
+                <div>
+                  <p className="text-2xl font-bold text-ink">
+                    {money(savingsPlan.recurring.amount)}
+                  </p>
+
+                  <p className="mt-1 text-xs text-muted">
+                    Every {savingsPlan.recurring.frequency === 'Biweekly'
+                      ? 'two weeks'
+                      : savingsPlan.recurring.frequency.toLowerCase()}
+                  </p>
+                </div>
+
+                <button
+                  onClick={() => open('goal')}
+                  className="text-xs font-semibold text-brand hover:underline"
+                >
+                  Edit plan
+                </button>
+              </div>
+
+              <div className="mt-3 border-t border-line pt-3">
+                <div className="flex justify-between text-xs text-muted">
+                  <span>Estimated monthly contribution</span>
+                  <span className="font-semibold text-ink">
+                    {money(
+                      savingsPlan.recurring.frequency === 'Weekly'
+                        ? savingsPlan.recurring.amount * 52 / 12
+                        : savingsPlan.recurring.frequency === 'Biweekly'
+                          ? savingsPlan.recurring.amount * 26 / 12
+                          : savingsPlan.recurring.amount
+                    )}
+                  </span>
+                </div>
+
+                <p className="mt-2 text-xs text-muted">
+                  Starting {savingsPlan.recurring.startDate}
+                </p>
+              </div>
+            </section>
+          )}
         </div>
+        
         <section className={`${panel} p-5 sm:p-6`}>
           <h2 className={title}>Your Next Steps</h2>
           <div className="mt-2 grid divide-y divide-line">
@@ -173,7 +223,7 @@ export default function HomePage({
                 'target',
                 'Personalize your savings goal',
                 'Set a milestone that matters',
-                () => open('onboard'),
+                () => open('goal'),
               ],
               [
                 'book',

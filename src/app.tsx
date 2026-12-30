@@ -20,6 +20,7 @@ import LearnPage from '../pages/Learn'
 import ProfilePage from '../pages/Profile'
 import ExpenseModal from '../components/ExpenseModal'
 import IncomeModal, {type Income,} from '../components/IncomeModal'
+import GoalModal, {type RecurringContribution,} from '../components/GoalModal'
 
 export default function App() {
   const [page, setPage] = useState<Page>('Home')
@@ -214,8 +215,26 @@ export default function App() {
   const dining =
     expenses.find((item) => item.category === 'Dining')?.amount ?? 0
 
-  const savingsGoal = 10000
+  const [savingsGoal, setSavingsGoal] = useState(10000)
+  const [goalTargetDate, setGoalTargetDate] = useState('')
   const savingIdea = 50
+
+  const [savingsPlan, setSavingsPlan] = useState<{
+    goal: string
+    target: number
+    targetDate: string
+    recurring: RecurringContribution
+  }>({
+    goal: profile.goal,
+    target: savingsGoal,
+    targetDate: goalTargetDate,
+    recurring: {
+      enabled: false,
+      amount: 0,
+      frequency: 'Monthly',
+      startDate: '',
+    },
+  })
 
   const first = profile.name.split(' ')[0]
 
@@ -432,6 +451,8 @@ export default function App() {
               go={go}
               open={open}
               setLesson={setLesson}
+              goalTargetDate={goalTargetDate}
+              savingsPlan={savingsPlan}
             />
           )}
 
@@ -455,6 +476,7 @@ export default function App() {
               categories={categories}
               updateExpense={updateExpense}
               deleteExpense={deleteExpense}
+              goalTargetDate={goalTargetDate}
             />
           )}
 
@@ -496,6 +518,7 @@ export default function App() {
               setNotifications={setNotifications}
               update={update}
               open={open}
+              goalTargetDate={goalTargetDate}
             />
           )}
         
@@ -519,6 +542,36 @@ export default function App() {
               setIncomes((current) =>
                 current.filter((income) => income.id !== id)
               )
+            }}
+          />
+          ): activeModal === 'goal' ? (
+          <GoalModal
+            currentGoal={profile.goal}
+            currentTarget={savingsGoal}
+            currentSavings={profile.savings}
+            currentTargetDate={goalTargetDate}
+            currentRecurring={savingsPlan.recurring}
+            onClose={closeModal}
+            onSave={(goalName, targetAmount, targetDate, recurring) => {
+              setProfile((current) => ({
+                ...current,
+                goal: goalName,
+              }))
+
+              setSavingsGoal(targetAmount)
+              setGoalTargetDate(targetDate)
+
+              setSavingsPlan({
+                goal: goalName,
+                target: targetAmount,
+                targetDate,
+                recurring,
+              })
+
+              closeModal()
+
+              setToast('Savings goal updated!')
+              window.setTimeout(() => setToast(''), 3000)
             }}
           />
         ) : activeModal ? (

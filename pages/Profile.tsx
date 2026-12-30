@@ -10,6 +10,7 @@ type Props = {
   setNotifications: (value: boolean) => void
   update: <K extends keyof Profile>(key: K, value: Profile[K]) => void
   open: (modal: string, tab?: string) => void
+  goalTargetDate: string
 }
 
 export default function ProfilePage({
@@ -20,6 +21,7 @@ export default function ProfilePage({
   setNotifications,
   update,
   open,
+  goalTargetDate,
 }: Props) {
   return (
     <>
@@ -66,7 +68,8 @@ export default function ProfilePage({
           <ProgressGoal
             profile={profile}
             savingsGoal={savingsGoal}
-            onEdit={() => open('onboard')}
+            targetDate={goalTargetDate}
+            onEdit={() => open('goal')}
           />
           <section className={`${panel} p-5 sm:p-6`}>
             <h2 className={title}>Account settings</h2>

@@ -32,6 +32,7 @@ type Props = {
   categories: string[]
   updateExpense: (id: string, updatedData: Partial<Expense>) => void
   deleteExpense: (id: string) => void 
+  goalTargetDate: string
 }
 
 export default function BudgetPage({
@@ -53,6 +54,7 @@ export default function BudgetPage({
   categories,
   updateExpense,
   deleteExpense,
+  goalTargetDate,
 }: Props) {
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null)
   const [editName, setEditName] = useState('')
@@ -149,7 +151,8 @@ export default function BudgetPage({
           <ProgressGoal
             profile={profile}
             savingsGoal={savingsGoal}
-            onEdit={() => open('onboard')}
+            targetDate={goalTargetDate}
+            onEdit={() => open('goal')}
           />
         </div>
       ) : (
