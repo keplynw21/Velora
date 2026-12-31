@@ -22,6 +22,8 @@ import ExpenseModal from '../components/ExpenseModal'
 import IncomeModal, {type Income,} from '../components/IncomeModal'
 import GoalModal, {type RecurringContribution,} from '../components/GoalModal'
 import InvestmentModal, {type Investment,} from '../components/InvestmentModal'
+import StockDetailModal from '../components/StockDetailModal'
+import WatchlistModal from '../components/WatchlistModal'
 
 export default function App() {
   const [page, setPage] = useState<Page>('Home')
@@ -65,7 +67,7 @@ export default function App() {
   // Invest
   const [holdings, setHoldings] = useState(holdingsDemo)
   const [investTab, setInvestTab] = useState('Overview')
-  const [, setSymbol] = useState('')
+  const [symbol, setSymbol] = useState('')
 
   // Learn
   const [learned] = useState<number[]>([])
@@ -149,8 +151,13 @@ export default function App() {
 
   const portfolioTotal = value
 
-  const watch = ['AAPL', 'MSFT', 'NVDA', 'VOO']
+  const [watch, setWatch] = useState<string[]>(['AAPL', 'MSFT', 'NVDA', 'VOO',])
 
+  const handleSaveWatchlist = (tickers: string[]) => {
+    setWatch(tickers)
+    setToast('Watchlist updated!')
+    window.setTimeout(() => setToast(''), 3000)
+  }
   // Sector allocation
   const allocation = Object.entries(
     holdings.reduce<Record<string, number>>((result, holding) => {
@@ -622,6 +629,21 @@ export default function App() {
           <InvestmentModal
               onClose={closeModal}
               onSave={handleSaveInvestments}
+          />
+        ): activeModal === 'symbol' && symbol ? (
+          <StockDetailModal
+            ticker={symbol}
+            holdings={holdings}
+            onClose={closeModal}
+          />
+        ): activeModal === 'watch' ? (
+          <WatchlistModal
+            watch={watch}
+            onClose={closeModal}
+            onSave={(tickers) => {
+              setWatch(tickers)
+              setToast('Watchlist updated!')
+            }}
           />
         ) : activeModal ? (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">

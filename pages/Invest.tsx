@@ -181,10 +181,16 @@ export default function InvestPage({
       )}
       {investTab === 'Watchlist' && (
         <section className={`${panel} mb-8 p-5 sm:p-6`}>
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="mb-4 flex items-center justify-between">
             <h2 className={title}>Market watchlist</h2>
-            <button className={ghost} onClick={() => open('watch')}>
-              <Icon name="plus" size={17} /> Add ticker
+
+            <button
+              type="button"
+              onClick={() => open('watch')}
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#dce5ff] px-3 text-xs font-semibold text-[#3455a4] transition hover:bg-[#cbd8fa]"
+            >
+              <Icon name="plus" size={14} />
+              Add ticker
             </button>
           </div>
           <div className="mt-2 divide-y divide-line">
