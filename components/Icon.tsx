@@ -1,4 +1,3 @@
-
 import './Icon.css';
 
 const paths: Record<string, string> = {
@@ -20,6 +19,14 @@ const paths: Record<string, string> = {
   target: 'M22 12A10 10 0 1 1 12 2m7 10a7 7 0 1 1-7-7m3 7a3 3 0 1 1-3-3m0 3 8-8m-4 0h4v4',
   cup: 'M3 8h14v5a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zm14 1h2a2 2 0 0 1 0 4h-2M3 21h17M7 2v3m5-3v3',
   close: 'm6 6 12 12M18 6 6 18',
+  'plus-circle':'M12 8v8m-4-4h8M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',
+  'file-spreadsheet':'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h8M12 13v8',
+  scan:
+    'M3 7V5a2 2 0 0 1 2-2h2m10 0h2a2 2 0 0 1 2 2v2M3 17v2a2 2 0 0 0 2 2h2m10 0h2a2 2 0 0 0 2-2v-2M7 12h10',
+  'trash-2':
+    'M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v7m6-7v7',
+  pencil:
+    'M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z',
   upload: 'M12 16V3m-5 5 5-5 5 5M4 16v5h16v-5',
   check: 'm5 12 4 4L19 6',
   menu: 'M4 6h16M4 12h16M4 18h16',

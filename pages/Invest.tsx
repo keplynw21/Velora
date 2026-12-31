@@ -46,7 +46,7 @@ export default function InvestPage({
         heading={'Your portfolio'}
         desc={'Understand what you own, how it’s performing, and where the risks are.'}
         action={
-          <button className={solid} onClick={() => open('holding', 'Quick add')}>
+          <button className={solid} onClick={() => open('investment')}>
             <Icon name="plus" size={18} /> Add investments
           </button>
         }

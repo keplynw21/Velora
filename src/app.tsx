@@ -21,6 +21,7 @@ import ProfilePage from '../pages/Profile'
 import ExpenseModal from '../components/ExpenseModal'
 import IncomeModal, {type Income,} from '../components/IncomeModal'
 import GoalModal, {type RecurringContribution,} from '../components/GoalModal'
+import InvestmentModal, {type Investment,} from '../components/InvestmentModal'
 
 export default function App() {
   const [page, setPage] = useState<Page>('Home')
@@ -62,7 +63,7 @@ export default function App() {
   }, [categories])
 
   // Invest
-  const [holdings] = useState(holdingsDemo)
+  const [holdings, setHoldings] = useState(holdingsDemo)
   const [investTab, setInvestTab] = useState('Overview')
   const [, setSymbol] = useState('')
 
@@ -284,6 +285,49 @@ export default function App() {
 
     closeModal()
     setToast('Income updated successfully!')
+    window.setTimeout(() => setToast(''), 3000)
+  }
+
+  const handleSaveInvestments = (investments: Investment[]) => {
+    setHoldings((current) => {
+      const updated = [...current]
+
+      investments.forEach((investment) => {
+        const index = updated.findIndex(
+          (holding) =>
+            holding.ticker.toUpperCase() === investment.ticker,
+        )
+
+        if (index === -1) {
+          // New ticker
+          updated.push({
+            ticker: investment.ticker,
+            qty: investment.quantity,
+            cost: investment.averagePrice,
+          })
+        } else {
+          // Existing ticker: merge and recalculate average cost
+          const existing = updated[index]
+          const totalQuantity =
+            existing.qty + investment.quantity
+
+          const totalCost =
+            existing.qty * existing.cost +
+            investment.quantity * investment.averagePrice
+
+          updated[index] = {
+            ...existing,
+            qty: totalQuantity,
+            cost: totalCost / totalQuantity,
+          }
+        }
+      })
+
+      return updated
+    })
+
+    closeModal()
+    setToast('Investments added successfully!')
     window.setTimeout(() => setToast(''), 3000)
   }
 
@@ -544,7 +588,7 @@ export default function App() {
               )
             }}
           />
-          ): activeModal === 'goal' ? (
+        ): activeModal === 'goal' ? (
           <GoalModal
             currentGoal={profile.goal}
             currentTarget={savingsGoal}
@@ -573,6 +617,11 @@ export default function App() {
               setToast('Savings goal updated!')
               window.setTimeout(() => setToast(''), 3000)
             }}
+          />
+        ): activeModal === 'investment' ? (
+          <InvestmentModal
+              onClose={closeModal}
+              onSave={handleSaveInvestments}
           />
         ) : activeModal ? (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
