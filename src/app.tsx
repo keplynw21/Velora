@@ -1,4 +1,4 @@
-import { useEffect, useRef,useState } from 'react'
+import { useEffect, useRef,useState, type ChangeEvent } from 'react'
 import {
   defaultProfile,
   expensesDemo,
@@ -25,6 +25,7 @@ import InvestmentModal, {type Investment,} from '../components/InvestmentModal'
 import StockDetailModal from '../components/StockDetailModal'
 import WatchlistModal from '../components/WatchlistModal'
 import LessonModal from '../components/LessonModal'
+import Sidebar from '../components/sidebar'
 
 export default function App() {
   const [page, setPage] = useState<Page>('Home')
@@ -454,9 +455,9 @@ export default function App() {
   return (
     <div 
       data-theme={theme}
-      className="min-h-dvh bg-[var(--app-bg)] sm:py-4"
+      className="min-h-dvh bg-(--app-bg) sm:py-4"
       >
-      <div className="relative mx-auto flex h-dvh max-w-[460px] flex-col overflow-hidden bg-[var(--paper)] sm:h-[calc(100dvh-2rem)] sm:rounded-[32px] sm:shadow-[0_16px_70px_#152b5826]">        
+      <div className="relative mx-auto flex h-dvh max-w-115 flex-col overflow-hidden bg-[var(--appp-bg)] sm:h-[calc(100dvh-2rem)] sm:rounded-[32px] sm:shadow-[0_16px_70px_#152b5826]">        
         <header className="relative flex min-h-16 shrink-0 items-center justify-between border-b border-line bg-white px-5">
           <Logo />
 
@@ -663,6 +664,10 @@ export default function App() {
         
         </main>
 
+        <Sidebar
+          page={page}
+          onNavigate={go}
+        />
         
         {activeModal === 'expense' ? (
           <ExpenseModal
@@ -759,50 +764,108 @@ export default function App() {
                   Choose your theme
                 </h2>
 
-                <button
-                  onClick={closeModal}
-                  className="text-xl text-muted hover:text-ink"
-                >
-                  ×
+                <button onClick={closeModal}>
+                  <Icon name="close" size={18} />
                 </button>
               </div>
 
-              <div className="grid gap-3">
-                {(['Classic', 'Lavender'] as const).map((choice) => (
-                  <label
-                    key={choice}
-                    className={`${panel} flex cursor-pointer items-center gap-3 p-4`}
-                  >
-                    <span
-                      className={`size-8 rounded-full ${
-                        choice === 'Classic'
-                          ? 'bg-[#5268d9]'
-                          : 'bg-[#9274c8]'
-                      }`}
-                    />
+              {(['Classic', 'Lavender'] as const).map((choice) => (
+                <label
+                  key={choice}
+                  className={`${panel} mb-2 flex cursor-pointer items-center gap-3 p-3`}
+                >
+                  <span
+                    className={`size-8 rounded-full ${
+                      choice === 'Classic'
+                        ? 'bg-[#5268d9]'
+                        : 'bg-[#9274c8]'
+                    }`}
+                  />
 
-                    <span className="flex-1 font-semibold">
-                      {choice}
-                    </span>
+                  <span className="flex-1 font-semibold">{choice}</span>
 
-                    <input
-                      type="radio"
-                      name="appearance"
-                      checked={theme === choice}
-                      onChange={() => {
-                        setTheme(choice)
-                        closeModal()
-                      }}
-                    />
-                  </label>
-                ))}
-              </div>
+                  <input
+                    type="radio"
+                    name="appearance"
+                    checked={theme === choice}
+                    onChange={() => {
+                      setTheme(choice)
+                      closeModal()
+                    }}
+                  />
+                </label>
+              ))}
 
             </div>
           </div>
-        ) : activeModal ? (
+
+        ): activeModal === 'about' ? (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-5">
+
+            <div className="relative w-full max-w-sm rounded-3xl bg-white p-7 shadow-2xl">
+
+              <button
+                onClick={closeModal}
+                aria-label="Close About Us"
+                className="absolute right-4 top-4 grid size-9 place-items-center rounded-full bg-gray-100 text-muted hover:bg-gray-200"
+              >
+                <Icon name="close" size={18} />
+              </button>
+
+              <div className="mb-6 mt-4 text-center">
+                <h1 className="text-3xl font-extrabold tracking-tight text-brand">
+                  velora.
+                </h1>
+              </div>
+
+              <div className="text-center">
+                <h2 className="text-xl font-bold leading-relaxed text-ink">
+                  Less tracking.
+                  <br />
+                  <span className="text-brand">
+                    More understanding.
+                  </span>
+                </h2>
+
+                <div className="mx-auto my-5 h-1 w-10 rounded-full bg-brand" />
+              </div>
+
+              <p className="text-center text-sm leading-7 text-muted">
+                Velora helps people who are new to managing money understand
+                their spending, set savings goals, and learn about investing.
+              </p>
+
+              <div className="mt-6 rounded-2xl bg-[var(--brand-soft)] p-4">
+
+                <div className="mb-2 flex items-center gap-2 text-brand">
+                  <Icon name="graduation-cap" size={18} />
+
+                  <span className="text-sm font-bold">
+                    Built for learning
+                  </span>
+                </div>
+
+                <p className="text-xs leading-6 text-muted">
+                  It’s an educational tool, not a brokerage or financial adviser.
+                </p>
+
+              </div>
+
+              <button
+                onClick={closeModal}
+                className="mt-6 w-full rounded-xl bg-brand py-3 text-sm font-bold text-white transition hover:opacity-90"
+              >
+                Got it
+              </button>
+
+            </div>
+          </div>
+
+        ): activeModal ? (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+
             <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
+
               <div className="mb-4 flex items-center justify-between">
                 <h2 className="text-xl font-semibold">
                   {activeModal === 'symbol' && 'Stock Details'}
@@ -821,43 +884,10 @@ export default function App() {
               <p className="text-sm text-gray-500">
                 {modalTab || 'Welcome to Velora'}
               </p>
+
             </div>
           </div>
         ) : null}
-
-
-        <nav
-          aria-label="Bottom navigation"
-          className="grid shrink-0 grid-cols-5 border-t border-line bg-white px-1.5 py-1.5"
-        >
-          {nav.map(([label, icon]) => (
-            <button
-              key={label}
-              onClick={() => go(label)}
-              className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-sm font-bold ${
-                page === label ? 'text-brand' : 'text-muted'
-              }`}
-            >
-              <span
-                className={`grid h-7 w-11 place-items-center rounded-full ${
-                  page === label ? 'bg-[#edf0ff]' : ''
-                }`}
-              >
-                <Icon name={icon} size={19} />
-              </span>
-              {label}
-            </button>
-          ))}
-        </nav>
-
-        {toast && (
-          <div className="absolute bottom-20 right-4 z-[60] flex max-w-[calc(100%-2rem)] items-center gap-2 rounded-xl bg-[#17233f] px-4 py-3 text-sm font-medium text-white shadow-xl">
-            <Icon name="check" size={19} />
-            <span>{toast}</span>
-          </div>
-        )}
-
       </div>
     </div>
-  )
-}
+  )}

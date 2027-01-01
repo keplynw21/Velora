@@ -1,16 +1,62 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
 @import 'tailwindcss';
 
-@theme {
+/* Theme colors */
+:root {
+  --app-bg: #ecf1fc;
+  --paper: #FFFFFF;
+
+  --brand: #394BB8;
+  --brand-soft: #E9EDFF;
+
+  --ink: #202947;
+  --muted: #8992A8;
+  --line: #E5E9F2;
+  --navy: #091540;
+  --mint: #10745c;
+}
+
+/* Lavender Theme */
+[data-theme='Lavender'] {
+  --app-bg: #f3eff9;
+  --paper: #ffffff;
+  --brand: #9274c8;
+  --brand-soft: #f0eafa;
+  --ink: #352b49;
+  --muted: #9589a6;
+  --line: #e8e0f0;
+  --navy: #302747;
+  --mint: #668b7c;
+}
+
+[data-theme='Vintage Night'] {
+  --app-bg: #18230F;
+  --paper: #2D3F0E;
+
+  --brand: #B8A66A;
+  --brand-soft: #3D4227;
+
+  --ink: #F1EBD8;
+  --muted: #C5C19F;
+  --line: #414832;
+  --navy: #18230F;
+  --mint: #A5AD75;
+}
+
+/* Tailwind theme mapping */
+@theme inline {
   --font-sans: 'DM Sans', sans-serif;
   --font-display: 'Plus Jakarta Sans', sans-serif;
-  --color-ink: #172033;
-  --color-muted: #56647a;
-  --color-line: #e4e9f2;
-  --color-paper: #f6f8fc;
-  --color-brand: #2839c9;
-  --color-navy: #091540;
-  --color-mint: #10745c;
+
+  --color-ink: vaar(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-paper: var(--paper);
+  --color-brand: var(--brand);
+  --color-brand-soft: var(--brand-soft);
+  --color-navy: var(--navy);
+  --color-mint: var(--mint);
 }
 
 @layer base {
@@ -19,11 +65,19 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  body { @apply bg-paper text-ink font-sans; }
-  button:not(:disabled) { cursor: pointer; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--app-bg);
+    color: var(--ink);
+  }
 
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  /* Keyboard focus indicator */
   :where(a, button, input, select, textarea, summary, [role='button'], [role='tab']):focus-visible {
-    outline: 2px solid currentColor;
+    outline: 2px solid var(--brand);
     outline-offset: 2px;
   }
 
@@ -39,9 +93,20 @@
   }
 }
 
-.bar { height: 8px; background: #edf0fa; border-radius: 99px; }
-.bar-fill { height: 100%; background: #2839c9; border-radius: 99px; }
+/* Progress bars */
+.bar {
+  height: 8px;
+  background: var(--brand-soft);
+  border-radius: 99px;
+}
 
+.bar-fill {
+  height: 100%;
+  background: var(--brand);
+  border-radius: 99px;
+}
+
+/* Icons */
 .velora-icon {
   display: inline-block;
   flex-shrink: 0;
@@ -52,22 +117,7 @@
   stroke-linejoin: round;
 }
 
-/* Classic Theme */
-:root {
-  --brand: #5268d9;
-  --brand-soft: #edf0ff;
-  --app-bg: #e9edf7;
-  --text-main: #202947;
-}
-
-/* Lavender Theme */
-:root[data-theme='Lavender'] {
-  --brand: #9274c8;
-  --brand-soft: #f0eafa;
-  --app-bg: #f3eff9;
-  --text-main: #352b49;
-}
-
+/* Theme utility classes */
 .app-background {
   background: var(--app-bg);
 }
@@ -81,5 +131,5 @@
 }
 
 .main-text {
-  color: var(--text-main);
+  color: var(--ink);
 }
