@@ -51,3 +51,35 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+/* Classic Theme */
+:root {
+  --brand: #5268d9;
+  --brand-soft: #edf0ff;
+  --app-bg: #e9edf7;
+  --text-main: #202947;
+}
+
+/* Lavender Theme */
+:root[data-theme='Lavender'] {
+  --brand: #9274c8;
+  --brand-soft: #f0eafa;
+  --app-bg: #f3eff9;
+  --text-main: #352b49;
+}
+
+.app-background {
+  background: var(--app-bg);
+}
+
+.brand-button {
+  background: var(--brand);
+}
+
+.brand-soft {
+  background: var(--brand-soft);
+}
+
+.main-text {
+  color: var(--text-main);
+}

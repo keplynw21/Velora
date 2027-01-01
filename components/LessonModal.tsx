@@ -180,30 +180,7 @@ export default function LessonModal({
               </div>
             </section>
           )}
-
-          <div className="mt-6 border-t border-line pt-4">
-            <p className="mb-2 text-[10px] font-bold tracking-widest text-muted">
-              FURTHER READING
-            </p>
-            <div className="grid gap-2 text-xs font-semibold text-brand">
-              <a
-                href="https://www.td.com/ca/en/personal-banking/personal-investing/learn/investing-101-basics"
-                target="_blank"
-                rel="noreferrer"
-                className="hover:underline"
-              >
-                TD — Investing 101: The Basics ↗
-              </a>
-              <a
-                href="https://www.investopedia.com/articles/basics/11/3-s-simple-investing.asp"
-                target="_blank"
-                rel="noreferrer"
-                className="hover:underline"
-              >
-                Investopedia — Investing: An Introduction ↗
-              </a>
-            </div>
-          </div>
+          
         </div>
 
         {/* Footer */}

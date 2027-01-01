@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef,useState } from 'react'
 import {
   defaultProfile,
   expensesDemo,
@@ -10,7 +10,7 @@ import {
   type Profile,
   type Expense,
 } from '../data'
-
+import { panel } from '../components/ui'
 import Icon from '../components/Icon'
 import Logo from '../components/Logo'
 import HomePage from '../pages/Home'
@@ -24,14 +24,25 @@ import GoalModal, {type RecurringContribution,} from '../components/GoalModal'
 import InvestmentModal, {type Investment,} from '../components/InvestmentModal'
 import StockDetailModal from '../components/StockDetailModal'
 import WatchlistModal from '../components/WatchlistModal'
+import LessonModal from '../components/LessonModal'
 
 export default function App() {
   const [page, setPage] = useState<Page>('Home')
 
   // Profile
   const [profile, setProfile] = useState(defaultProfile)
+  const [profileDraft, setProfileDraft] = useState(defaultProfile)
   const [notifications, setNotifications] = useState(true)
-  const [notificationOpen, setNotificationOpen] = useState(false) // notification panel
+  const [notificationOpen, setNotificationOpen] = useState(false)
+  const [demoSignedIn, setDemoSignedIn] = useState(false)
+  const [profileCreated, setProfileCreated] = useState(false)
+
+  const [photo, setPhoto] = useState('')
+  const [photoError, setPhotoError] = useState('')
+
+  const [theme, setTheme] = useState<'Classic' | 'Lavender'>('Classic')
+
+  const photoInput = useRef<HTMLInputElement>(null)
 
   // Budget
   const [expenses, setExpenses] = useState<Expense[]>(expensesDemo)
@@ -70,7 +81,8 @@ export default function App() {
   const [symbol, setSymbol] = useState('')
 
   // Learn
-  const [learned] = useState<number[]>([])
+  const [learned, setLearned] = useState<number[]>([])
+  const [lesson, setLessonIndex] = useState(0)
 
   // Shared chart period
   const [period, setPeriod] = useState('6 months')
@@ -341,23 +353,30 @@ export default function App() {
   const openCoach = () => open('coach')
 
   const setLesson = (index: number) => {
-    console.log('Open lesson:', index)
+    setLessonIndex(index)
   }
 
-  const initials = profile.name
-    .split(' ')
-    .map((word) => word[0])
-    .join('')
-    .toUpperCase()
-
-  const update = <K extends keyof Profile,>(
+  const appliedExpenses = useRef(defaultProfile.expenses)
+  const update = <K extends keyof Profile>(
     key: K,
     value: Profile[K],
   ) => {
+    if (key === 'name') {
+      setProfileCreated(true)
+    }
+
     setProfile((current) => ({
       ...current,
       [key]: value,
     }))
+  }
+
+  const inputProps = {
+    profile,
+    profileDraft,
+    setProfileDraft,
+    update,
+    applyExpenses,
   }
 
   const nav = [
@@ -368,10 +387,76 @@ export default function App() {
     ['Profile', 'user'],
   ] as const
 
+  function applyExpenses(amount: number) {
+    if (amount !== appliedExpenses.current) {
+      const scaled = expensesDemo.map((expense) => ({
+        ...expense,
+        amount:
+          Math.round(
+            (expense.amount * amount) / defaultProfile.expenses * 100,
+          ) / 100,
+      }))
+
+      setExpenses((old) => [
+        ...old.slice(0, -expensesDemo.length),
+        ...scaled,
+      ])
+
+      appliedExpenses.current = amount
+    }
+  }
+
+  const changePhoto = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+
+    if (!file) return
+
+    if (!file.type.startsWith('image/') || file.size > 5 * 1024 * 1024) {
+      setPhotoError('Choose an image under 5 MB.')
+      return
+    }
+
+    setPhotoError('')
+    setPhoto(URL.createObjectURL(file))
+  }
+
+  const initials =
+    profile.name
+      .trim()
+      .split(' ')
+      .slice(0, 2)
+      .map((word) => word[0]?.toUpperCase())
+      .join('') || 'V'
+
+  const avatar = (size: string) => (
+    <span
+      className={`relative grid shrink-0 place-items-center overflow-hidden rounded-full bg-[var(--brand-soft)] font-bold text-[var(--brand)] ${size}`}
+    >
+      {initials}
+
+      {photo && (
+        <img
+          alt=""
+          src={photo}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      )}
+    </span>
+  )
+
+  useEffect(() => {
+    return () => {
+      if (photo) URL.revokeObjectURL(photo)
+    }
+  }, [photo])
+
   return (
-    <div className="min-h-dvh bg-[#e9edf7] sm:py-4">
-      <div className="relative mx-auto flex h-dvh max-w-[460px] flex-col overflow-hidden bg-paper sm:h-[calc(100dvh-2rem)] sm:rounded-[32px] sm:shadow-[0_16px_70px_#152b5826]">
-        
+    <div 
+      data-theme={theme}
+      className="min-h-dvh bg-[var(--app-bg)] sm:py-4"
+      >
+      <div className="relative mx-auto flex h-dvh max-w-[460px] flex-col overflow-hidden bg-[var(--paper)] sm:h-[calc(100dvh-2rem)] sm:rounded-[32px] sm:shadow-[0_16px_70px_#152b5826]">        
         <header className="relative flex min-h-16 shrink-0 items-center justify-between border-b border-line bg-white px-5">
           <Logo />
 
@@ -402,7 +487,7 @@ export default function App() {
                 setNotificationOpen(false)
                 go('Profile')
               }}
-              className="grid size-9 place-items-center rounded-full bg-[#e8edff] text-xs font-bold text-brand"
+              className="grid size-9 place-items-center rounded-full bg-[var(--brand-soft)] font-bold text-[var(--brand)]"
             >
               {profile.name.slice(0, 1)}
             </button>
@@ -441,7 +526,7 @@ export default function App() {
               <div className="space-y-3">
 
                 <div className="flex gap-3">
-                  <div className="grid size-9 shrink-0 place-items-center rounded-full bg-[#edf0ff] text-brand">
+                  <div className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--brand-soft)] text-[var(--brand)]">
                     <Icon name="wallet" size={17} />
                   </div>
 
@@ -461,7 +546,7 @@ export default function App() {
                 <div className="border-t border-line" />
 
                 <div className="flex gap-3">
-                  <div className="grid size-9 shrink-0 place-items-center rounded-full bg-[#edf0ff] text-brand">
+                  <div className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--brand-soft)] text-[var(--brand)]">
                     <Icon name="target" size={17} />
                   </div>
 
@@ -563,13 +648,16 @@ export default function App() {
           {page === 'Profile' && (
             <ProfilePage 
               profile={profile}
-              savingsGoal={savingsGoal}
-              initials={initials}
-              notifications={notifications}
-              setNotifications={setNotifications}
-              update={update}
               open={open}
-              goalTargetDate={goalTargetDate}
+              photoInput={photoInput}
+              changePhoto={changePhoto}
+              avatar={avatar}
+              photoError={photoError}
+              inputProps={inputProps}
+              theme={theme}
+              notifications={notifications}
+              profileCreated={profileCreated}
+              demoSignedIn={demoSignedIn}
             />
           )}
         
@@ -645,6 +733,73 @@ export default function App() {
               setToast('Watchlist updated!')
             }}
           />
+        ): activeModal === 'lesson' ? (
+          <LessonModal
+            lessonIndex={lesson}
+            learned={learned}
+            onClose={closeModal}
+            onComplete={(index) => {
+              setLearned((current) =>
+                current.includes(index)
+                  ? current
+                  : [...current, index]
+              )
+
+              closeModal()
+              setToast('Lesson marked complete!')
+              window.setTimeout(() => setToast(''), 3000)
+            }}
+          />
+        ): activeModal === 'theme' ? (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+            <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl">
+
+              <div className="mb-5 flex items-center justify-between">
+                <h2 className="text-lg font-bold text-ink">
+                  Choose your theme
+                </h2>
+
+                <button
+                  onClick={closeModal}
+                  className="text-xl text-muted hover:text-ink"
+                >
+                  ×
+                </button>
+              </div>
+
+              <div className="grid gap-3">
+                {(['Classic', 'Lavender'] as const).map((choice) => (
+                  <label
+                    key={choice}
+                    className={`${panel} flex cursor-pointer items-center gap-3 p-4`}
+                  >
+                    <span
+                      className={`size-8 rounded-full ${
+                        choice === 'Classic'
+                          ? 'bg-[#5268d9]'
+                          : 'bg-[#9274c8]'
+                      }`}
+                    />
+
+                    <span className="flex-1 font-semibold">
+                      {choice}
+                    </span>
+
+                    <input
+                      type="radio"
+                      name="appearance"
+                      checked={theme === choice}
+                      onChange={() => {
+                        setTheme(choice)
+                        closeModal()
+                      }}
+                    />
+                  </label>
+                ))}
+              </div>
+
+            </div>
+          </div>
         ) : activeModal ? (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
             <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">

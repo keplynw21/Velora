@@ -216,3 +216,32 @@ export const prevLabel = new Date(
   new Date().getMonth() - 1,
   1,
 ).toLocaleDateString('en-US', { month: 'long' })
+
+export const profileFields = [
+  ['income', 'Monthly income'],
+  ['expenses', 'Monthly expenses'],
+  ['savings', 'Current savings'],
+  ['goal', 'Primary financial goal'],
+  ['experience', 'Investment experience'],
+  ['risk', 'Risk tolerance'],
+  ['horizon', 'Investment time horizon'],
+] as const
+export const settingsGroups = [
+  {
+    label: 'Account',
+    items: [
+      ['manage', 'user', 'Manage profile'],
+      ['security', 'shield', 'Password & security'],
+      ['notifications', 'bell', 'Notifications'],
+    ],
+  },
+  {
+    label: 'Preferences',
+    items: [
+      ['about', 'info', 'About Us'],
+      ['theme', 'spark', 'Theme'],
+    ],
+  },
+  { label: 'Support', items: [['help', 'book', 'Help center']] },
+] as const
+export const themes = ['Classic', 'Lavender'] as const

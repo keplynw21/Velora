@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react'
-import { money, goals, prevLabel, type Profile } from '../data'
+import type { Dispatch,  ReactNode, SetStateAction } from 'react'
+import { money, goals, prevLabel, type Profile, profileFields } from '../data'
 import {
   Icon,
   Tile,
@@ -334,30 +334,35 @@ export function ChartCard({
     </section>
   )
 }
-
+export type InputProps = {
+  profile: Profile
+  profileDraft: Profile
+  setProfileDraft: Dispatch<SetStateAction<Profile>>
+  update: <K extends keyof Profile>(key: K, value: Profile[K]) => void
+  applyExpenses: (amount: number) => void
+}
 export function ProfileInputs({
   keys,
+  mode = 'setup',
   profile,
+  profileDraft,
+  setProfileDraft,
   update,
-}: {
-  keys: (keyof Profile)[]
-  profile: Profile
-  update: <K extends keyof Profile>(key: K, value: Profile[K]) => void
+  applyExpenses,
+}: InputProps & {
+  keys: (typeof profileFields)[number][0][]
+  mode?: 'setup' | 'draft' | 'inline'
 }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div
+      className={`grid gap-3 ${mode === 'inline' ? 'grid-cols-2 [&>label]:min-w-0 [&>label]:content-end [&>label:has(input[data-full-row])]:col-span-2' : ''}`}
+    >
       {keys.map((key) => {
-        const labels: Record<keyof Profile, string> = {
-          name: 'Your name',
-          income: 'Monthly take-home income',
-          expenses: 'Monthly expenses',
-          savings: 'Current savings',
-          invest: 'Monthly investment budget',
-          goal: 'Primary financial goal',
-          experience: 'Investment experience',
-          risk: 'Risk tolerance',
-          horizon: 'Investment time horizon',
-        }
+        const values = mode === 'draft' ? profileDraft : profile
+        const change = (value: string | number) =>
+          mode === 'draft'
+            ? setProfileDraft((p) => ({ ...p, [key]: value }))
+            : update(key, value)
         const options: Partial<Record<keyof Profile, string[]>> = {
           goal: goals,
           experience: ['Just starting', 'Some experience', 'Experienced'],
@@ -365,32 +370,58 @@ export function ProfileInputs({
           horizon: ['Under 3 years', '3–5 years', '5–10 years', '10+ years'],
         }
         return (
-          <Field key={key} label={labels[key]}>
+          <Field key={key} label={profileFields.find(([id]) => id === key)?.[1] ?? key}>
             {options[key] ? (
               <select
-                className={field}
-                value={profile[key]}
-                onChange={(e) => update(key, e.target.value)}
+                className={`${field} ${mode === 'inline' ? 'min-w-0 truncate bg-paper' : ''}`}
+                value={values[key]}
+                onChange={(e) => change(e.target.value)}
               >
                 {options[key].map((o) => (
                   <option key={o}>{o}</option>
                 ))}
               </select>
+            ) : mode === 'inline' ? (
+              <span className="relative block">
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"
+                >
+                  $
+                </span>
+                <input
+                  key={values[key]}
+                  data-full-row={key === 'savings' ? true : undefined}
+                  className={`${field} min-w-0 bg-paper pl-8 tabular-nums`}
+                  type="number"
+                  inputMode="decimal"
+                  min={0}
+                  step="0.01"
+                  defaultValue={values[key]}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') e.currentTarget.blur()
+                  }}
+                  onBlur={(e) => {
+                    const amount = e.currentTarget.valueAsNumber
+                    if (!Number.isFinite(amount) || !e.currentTarget.validity.valid) {
+                      e.currentTarget.value = String(values[key])
+                      return
+                    }
+                    if (amount !== values[key]) {
+                      change(amount)
+                      if (key === 'expenses') applyExpenses(amount)
+                    }
+                  }}
+                />
+              </span>
             ) : (
               <input
                 className={field}
-                type={typeof profile[key] === 'number' ? 'number' : 'text'}
+                type="number"
                 min={0}
                 step="0.01"
-                value={profile[key]}
-                onChange={(e) =>
-                  update(
-                    key,
-                    e.target.type === 'number'
-                      ? Math.max(0, Number(e.target.value))
-                      : e.target.value,
-                  )
-                }
+                value={values[key]}
+                onChange={(e) => change(Math.max(0, Number(e.target.value)))}
               />
             )}
           </Field>
